@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Screenshooter</string>
+    <string name="btn_start">开始截图</string>
+    <string name="btn_stop">停止截图</string>
+    <string name="btn_settings">设置</string>
+</resources>
