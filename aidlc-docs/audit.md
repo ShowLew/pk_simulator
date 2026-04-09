@@ -60,3 +60,30 @@
 
 ---
 
+
+## 新需求变更 - WebView 浏览器伪装 & 无感截图
+**Timestamp**: 2026-04-08T01:00:00Z
+**User Input**: "模拟器要做好一个功能：需要做成是正常的用户打开浏览器在正常操作，不能让H5的页面知道是从模拟器请求过去的。而且截图也要让H5页面无感。"
+**AI Response**: 分析需求，识别两个核心子需求：(1) WebView 浏览器指纹伪装，(2) 无感截图（不触发 visibilitychange/blur 等事件）。进入需求分析和代码实现阶段。
+**Context**: CONSTRUCTION - 新功能需求，在现有代码基础上增强
+
+---
+
+## 新功能实现完成 - WebView 浏览器伪装 & 无感截图
+**Timestamp**: 2026-04-08T01:30:00Z
+**User Input**: (实现完成)
+**AI Response**: 完成以下修改：
+1. 新建 BrowserSpoofHelper.kt - 包含 UA 伪装、JS 指纹覆盖脚本、document-start 注入
+2. 修改 MainActivity.kt - 应用伪装 UA，注册 document-start 脚本，兜底 onPageStarted 注入
+3. 添加 androidx.webkit 依赖（libs.versions.toml + build.gradle.kts）
+**Context**: CONSTRUCTION - 功能增强完成
+
+---
+
+## UI 变更 - 控制栏移至顶部，不遮挡 WebView
+**Timestamp**: 2026-04-09T00:00:00Z
+**User Input**: "开始截图/设置的按钮在下方挡住了webview的内容，在webview外面上面加个盒子，里面放按钮，不要遮挡webview的内容"
+**AI Response**: 修改 activity_main.xml，将布局从 ConstraintLayout 改为垂直 LinearLayout。控制栏（btnToggleCapture + btnSettings）移至顶部，WebView + 悬浮提示框放在下方占满剩余空间，彻底消除遮挡问题。
+**Context**: CONSTRUCTION - UI 布局修复
+
+---

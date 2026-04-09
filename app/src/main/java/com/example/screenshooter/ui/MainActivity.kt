@@ -3,6 +3,7 @@ package com.example.screenshooter.ui
 import android.content.Intent
 import android.os.Bundle
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -11,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.screenshooter.R
 import com.example.screenshooter.databinding.ActivityMainBinding
+import com.example.screenshooter.manager.BrowserSpoofHelper
 import com.example.screenshooter.service.CaptureService
 import com.example.screenshooter.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
@@ -40,8 +42,26 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = true
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            // ── 浏览器伪装：替换 User-Agent，去掉 "wv" 标识 ──
+            userAgentString = BrowserSpoofHelper.buildSpoofedUserAgent(webView)
+            // 关闭 Safe Browsing，避免额外请求暴露 WebView 身份
+            safeBrowsingEnabled = false
         }
-        webView.webViewClient = WebViewClient()
+
+        // ── 注入伪装脚本：优先 document-start 级别（最早执行），兜底用 onPageStarted ──
+        BrowserSpoofHelper.installDocumentStartScript(webView)
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                // 兜底注入：当设备不支持 addDocumentStartJavaScript 时生效
+                view.evaluateJavascript(BrowserSpoofHelper.getSpoofScript(), null)
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                // 所有链接都在 WebView 内打开，不跳转外部浏览器
+                return false
+            }
+        }
         webView.webChromeClient = WebChromeClient()
 
         viewModel.setWebView(webView)
